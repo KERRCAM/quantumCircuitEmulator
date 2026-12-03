@@ -214,7 +214,7 @@ void testMaxDepth(int n){
 
 void testMaxQubits(int n){
 
-    system("sudo ./ppat simulator &");
+    // system("sudo ./ppat simulator &");
     double time, diff;
     time = (double) clock();
     time = time / CLOCKS_PER_SEC;
@@ -229,7 +229,7 @@ void testMaxQubits(int n){
 
     diff = (((double) clock()) / CLOCKS_PER_SEC) - time;
     printf("Program run time = %lf seconds\n", diff);
-    system("sudo killall powermetrics");
+    // system("sudo killall powermetrics");
 
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
