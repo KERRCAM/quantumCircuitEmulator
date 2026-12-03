@@ -17,7 +17,7 @@ void testH(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -33,7 +33,7 @@ void testDepth(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -49,7 +49,7 @@ void testQubits(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -64,7 +64,7 @@ void testX(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -79,7 +79,7 @@ void testY(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -95,7 +95,7 @@ void testZ(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -111,7 +111,7 @@ void testS(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -127,7 +127,7 @@ void testT(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -143,7 +143,7 @@ void testSwap(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -159,7 +159,7 @@ void testCNOT(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -204,7 +204,7 @@ void testMaxDepth(int n){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -222,7 +222,7 @@ void testMaxQubits(int n){
     printCircuit(qc);
     executeCircuit(qc);
     // printStateVector(qc);
-    // printCircuitMatrix(qc);
+    // // printCircuitMatrix(qc);
     // printProbabilities(qc);
 
     printf("Program run time (%d threads) = %lf seconds\n", omp_get_max_threads(), omp_get_wtime() - start);
@@ -238,16 +238,16 @@ int main(){
 
     initBaseGates();
 
-    // testH();
-    // testDepth();
-    // testQubits();
-    // testX();
-    // testY();
-    // testZ();
-    // testS();
-    // testT();
-    // testSwap();
-    // testCNOT();
+    testH();
+    testDepth();
+    testQubits();
+    testX();
+    testY();
+    testZ();
+    testS();
+    testT();
+    testSwap();
+    testCNOT();
     testGrovers();
     // testMaxDepth(2000);
     // testMaxQubits(15);
