@@ -189,8 +189,10 @@ void executeCircuit(circuit* c){
             }
         }
 
-        if (d == c->depth - 1){ cr = layer;}
-        else { cr = matrixMult(cr, layer);}
+        // if (d == c->depth - 1){ cr = layer;}
+        // else { cr = matrixMult(cr, layer);}
+
+        c->stateVector = matrixMult(layer, c->stateVector);
 
         /* Depth by depth matrix representation of circuit and state vector updates for debugging */
         // printf("Cr\n");
@@ -202,7 +204,7 @@ void executeCircuit(circuit* c){
 
     }
 
-    c->stateVector = matrixMult(cr, c->stateVector);
+    // c->stateVector = matrixMult(cr, c->stateVector);
     c->circuitMatrix = cr;
 
 }

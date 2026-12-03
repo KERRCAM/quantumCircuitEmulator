@@ -189,7 +189,7 @@ void testGrovers(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -248,9 +248,9 @@ int main(){
     // testT();
     // testSwap();
     // testCNOT();
-    // testGrovers();
+    testGrovers();
     // testMaxDepth(2000);
-    testMaxQubits(15);
+    // testMaxQubits(15);
 
     return 0;
 
