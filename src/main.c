@@ -6,7 +6,7 @@
 #include <matrix.h>
 #include <gate.h>
 #include <circuit.h>
-#include <time.h>
+#include <omp.h>
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
@@ -17,7 +17,7 @@ void testH(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -33,7 +33,7 @@ void testDepth(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -49,7 +49,7 @@ void testQubits(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -64,7 +64,7 @@ void testX(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -79,7 +79,7 @@ void testY(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -95,7 +95,7 @@ void testZ(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -111,7 +111,7 @@ void testS(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -127,7 +127,7 @@ void testT(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -143,7 +143,7 @@ void testSwap(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -159,7 +159,7 @@ void testCNOT(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -189,7 +189,7 @@ void testGrovers(){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -204,7 +204,7 @@ void testMaxDepth(int n){
     printCircuit(qc);
     executeCircuit(qc);
     printStateVector(qc);
-    printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
     printProbabilities(qc);
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
 
@@ -215,20 +215,17 @@ void testMaxDepth(int n){
 void testMaxQubits(int n){
 
     // system("sudo ./ppat simulator &");
-    double time, diff;
-    time = (double) clock();
-    time = time / CLOCKS_PER_SEC;
+    double start = omp_get_wtime();
 
     circuit* qc = newCircuit(n, 1);
     for (int i = 0; i < n; i++){ H(qc, i, 0);}
     printCircuit(qc);
     executeCircuit(qc);
-    printStateVector(qc);
-    printCircuitMatrix(qc);
-    printProbabilities(qc);
+    // printStateVector(qc);
+    // // printCircuitMatrix(qc);
+    // printProbabilities(qc);
 
-    diff = (((double) clock()) / CLOCKS_PER_SEC) - time;
-    printf("Program run time = %lf seconds\n", diff);
+    printf("Program run time (%d threads) = %lf seconds\n", omp_get_max_threads(), omp_get_wtime() - start);
     // system("sudo killall powermetrics");
 
     printf("\n#---------------------------------------------------------------------------------------------------#\n");
