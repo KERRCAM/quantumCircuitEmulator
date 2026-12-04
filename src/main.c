@@ -222,7 +222,32 @@ void testMaxQubits(int n){
     printCircuit(qc);
     executeCircuit(qc);
     // printStateVector(qc);
-    // // printCircuitMatrix(qc);
+    // printCircuitMatrix(qc);
+    // printProbabilities(qc);
+
+    printf("Program run time (%d threads) = %lf seconds\n", omp_get_max_threads(), omp_get_wtime() - start);
+    // system("sudo killall powermetrics");
+
+    printf("\n#---------------------------------------------------------------------------------------------------#\n");
+
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+void stressTest(int n){
+
+    // system("sudo ./ppat simulator &");
+    double start = omp_get_wtime();
+
+    circuit* qc = newCircuit(n, n);
+    for (int i = 0; i < n; i++){
+        H(qc, i, i);
+    }
+
+    printCircuit(qc);
+    executeCircuit(qc);
+    // printStateVector(qc);
+    // printCircuitMatrix(qc);
     // printProbabilities(qc);
 
     printf("Program run time (%d threads) = %lf seconds\n", omp_get_max_threads(), omp_get_wtime() - start);
@@ -238,19 +263,20 @@ int main(){
 
     initBaseGates();
 
-    testH();
-    testDepth();
-    testQubits();
-    testX();
-    testY();
-    testZ();
-    testS();
-    testT();
-    testSwap();
-    testCNOT();
-    testGrovers();
+    // testH();
+    // testDepth();
+    // testQubits();
+    // testX();
+    // testY();
+    // testZ();
+    // testS();
+    // testT();
+    // testSwap();
+    // testCNOT();
+    // testGrovers();
     // testMaxDepth(2000);
-    // testMaxQubits(15);
+    // testMaxQubits(30);
+    stressTest(30);
 
     return 0;
 
