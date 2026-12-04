@@ -43,14 +43,9 @@ matrix* loadMatrix(int h, int w, float complex* mat){
 
 matrix* matrixMult(matrix* a, matrix* b){
 
-    // if (a->w != b->h){
-    //     printf("ERROR: matrices dimensions cannot be multiplied (a.w = %d, b.h = %d)\n", a->w, b->h);
-    //     exit(1);
-    // }
-
     matrix* result = newMatrix(a->h, b->w);
 
-    #pragma omp parallel for schedule(static, 16)
+    #pragma omp parallel for schedule(static)
     for (int i = 0; i < a->h; i++){
         for (int j = 0; j < b->w; j++){
             for (int k = 0; k < a->w; k++){
@@ -69,7 +64,7 @@ matrix* tensorProduct(matrix* a, matrix* b){
 
     matrix* result = newMatrix(a->h * b->h, a->w * b->w);
 
-    #pragma omp parallel for schedule(static, 16)
+    #pragma omp parallel for schedule(static)
     for (int i = 0; i < a->h; i++){
         for (int j = 0; j < a->w; j++){
             for (int k = 0; k < b->h; k++){
@@ -90,7 +85,7 @@ matrix* matrixTranspose(matrix* a){
 
     matrix* result = newMatrix(a->w, a->h);
 
-    #pragma omp parallel for schedule(static, 16)
+    #pragma omp parallel for schedule(static)
     for (int i = 0; i < a->h; i++){
         for (int j = 0; j < a->w; j++){
             result->mat[j * result->w + i] = a->mat[i * result->w + j];
@@ -107,7 +102,7 @@ matrix* matrixCompConj(matrix* a){
 
     matrix* result = newMatrix(a->w, a->h);
 
-    #pragma omp parallel for schedule(static, 16)
+    #pragma omp parallel for schedule(static)
     for (int i = 0; i < a->h; i++){
         for (int j = 0; j < a->w; j++){
             result->mat[i * result->w + j] = conjf(a->mat[i * result->w + j]);
@@ -124,7 +119,7 @@ matrix* matrixConjTrans(matrix* a){
 
     matrix* result = newMatrix(a->w, a->h);
 
-    #pragma omp parallel for schedule(static, 16)
+    #pragma omp parallel for schedule(static)
     for (int i = 0; i < a->h; i++){
         for (int j = 0; j < a->w; j++){
             result->mat[j * result->w + i] = conjf(a->mat[i * result->w + j]);

@@ -234,13 +234,15 @@ void testMaxQubits(int n){
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-void stressTest(int q, int d){
+void stressTest(int n){
 
     // system("sudo ./ppat simulator &");
     double start = omp_get_wtime();
 
-    circuit* qc = newCircuit(q, d);
-    for (int i = 0; i < q; i++){ for (int j = 0; j < d; j++){ H(qc, i, j);}}
+    circuit* qc = newCircuit(n, n);
+    for (int i = 0; i < n; i++){
+        H(qc, i, i);
+    }
 
     printCircuit(qc);
     executeCircuit(qc);
@@ -271,10 +273,10 @@ int main(){
     // testT();
     // testSwap();
     // testCNOT();
-    testGrovers();
+    // testGrovers();
     // testMaxDepth(2000);
-    // testMaxQubits(15);
-    // stressTest(10, 10);
+    // testMaxQubits(30);
+    stressTest(30);
 
     return 0;
 

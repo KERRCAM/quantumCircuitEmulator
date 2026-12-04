@@ -169,30 +169,134 @@ void CZ(circuit* c, int control, int target, int depth){
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-void executeCircuit(circuit* c){
+void applyGate(matrix* state, int noq, int k, const int* qubits, const matrix* U) {
+    int totalStates = 1 << noq;
+    int subDim = 1 << k;
 
-    matrix* basis = newMatrix(2, 1);
-    basis->mat[0] = 1.0;
-    c->stateVector = basis;
-    for (int q = 1; q < c->noq; q++){c->stateVector = tensorProduct(c->stateVector, basis);}
+    int targetMask = 0;
+    for (int i = 0; i < k; i++) {
+        targetMask |= (1 << qubits[i]);
+    }
+
+    #pragma omp parallel for schedule(static)
+    for (int base = 0; base < totalStates; base++){
+
+        if ((base & targetMask) != 0) { continue;}
+
+        // Fixed-size stack arrays (safe with libgomp on macOS)
+        int idx[16];
+        float complex amp[16];
+
+        for (int s = 0; s < subDim; s++) {
+            int offset = 0;
+            for (int bitPos = 0; bitPos < k; bitPos++) {
+                if ((s >> (k - 1 - bitPos)) & 1) {
+                    offset |= (1 << qubits[bitPos]);
+                }
+            }
+            idx[s] = base | offset;
+            amp[s] = state->mat[idx[s]];
+        }
+
+        for (int r = 0; r < subDim; r++) {
+            float complex sum = 0.0f + 0.0f * I;
+            for (int col = 0; col < subDim; col++) {
+                sum += U->mat[r * U->w + col] * amp[col];
+            }
+            state->mat[idx[r]] = sum;
+        }
+    }
+}
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+/* Qubit-wise multiplication version */
+void executeCircuit(circuit* c) {
+
+    int totalStates = 1 << c->noq;
+    c->stateVector = newMatrix(totalStates, 1);
+    c->stateVector->mat[0] = 1.0f + 0.0f * I;
 
     for (int d = 0; d < c->depth; d++){
 
-        matrix* layer = NULL;
-
         for (int q = c->noq - 1; q >= 0; q--){
-            if (c->gates[q * c->depth + d].tag != -1){
-                if (layer == NULL){ layer = getGate(c->gates[q * c->depth + d].tag);}
-                else { layer = tensorProduct(layer, getGate(c->gates[q * c->depth + d].tag));}
+
+            gate g = c->gates[q * c->depth + d];
+            if (g.tag == I_GATE){continue;}
+            matrix* U = getGate(g.tag);
+
+            if (U->w == 2) {
+                int target[1] = { q };
+                applyGate(c->stateVector, c->noq, 1, target, U);
+            } else if (U->w == 4) {
+                int controlQubit = q;
+                int targetQubit  = g.q1 / c->depth; // Extract qubit row from flattened index
+
+                // In your 4x4 matrices, MSB = target, LSB = control
+                int targets[2] = { targetQubit, controlQubit };
+                applyGate(c->stateVector, c->noq, 2, targets, U);
             }
         }
-
-        c->stateVector = matrixMult(layer, c->stateVector);
-
-
     }
-
 }
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+/* Layer by layer version */
+// void executeCircuit(circuit* c){
+
+//     int totalStates = 1 << c->noq;
+//     c->stateVector = newMatrix(totalStates, 1);
+//     c->stateVector->mat[0] = 1.0f + 0.0f * I;
+
+//     matrix* cr = NULL;
+
+//     for (int d = 0; d < c->depth; d++){
+
+//         matrix* layer = NULL;
+
+//         for (int q = c->noq - 1; q >= 0; q--){
+//             if (c->gates[q * c->depth + d].tag != -1){
+//                 if (layer == NULL){ layer = getGate(c->gates[q * c->depth + d].tag);}
+//                 else { layer = tensorProduct(layer, getGate(c->gates[q * c->depth + d].tag));}
+//             }
+//         }
+
+//         c->stateVector = matrixMult(layer, c->stateVector);
+
+// }
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+/* Full circuit matrix version */
+// void executeCircuit(circuit* c){
+
+//     int totalStates = 1 << c->noq;
+//     c->stateVector = newMatrix(totalStates, 1);
+//     c->stateVector->mat[0] = 1.0f + 0.0f * I;
+
+//     matrix* cr = NULL;
+
+//     for (int d = c->depth - 1; d >= 0; d--){
+
+//         matrix* layer = NULL;
+
+//         for (int q = c->noq - 1; q >= 0; q--){
+//             if (c->gates[q * c->depth + d].tag != -1){
+//                 if (layer == NULL){ layer = getGate(c->gates[q * c->depth + d].tag);}
+//                 else { layer = tensorProduct(layer, getGate(c->gates[q * c->depth + d].tag));}
+//             }
+//         }
+
+//         if (d == c->depth - 1){ cr = layer;}
+//         else { cr = matrixMult(cr, layer);}
+
+//     }
+
+//     c->stateVector = matrixMult(cr, c->stateVector);
+//     c->circuitMatrix = cr;
+
+// }
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
