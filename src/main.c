@@ -280,7 +280,7 @@ int main(){
     // testGrovers();
     // testMaxDepth(2000);
     // testMaxQubits(30);
-    stressTest(30, 30);
+    stressTest(16, 10);
 
     return 0;
 

@@ -169,49 +169,46 @@ void CZ(circuit* c, int control, int target, int depth){
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
-void applyGate(matrix* state, int noq, int k, const int* qubits, const matrix* U) {
-    int totalStates = 1 << noq;
-    int subDim = 1 << k;
+void applyGate(circuit* c, const int* qubits, const matrix* gateMatrix){
+
+    int k = 1; if (gateMatrix->w == 4){ k = 2;}
+    int totalStates = 1 << c->noq;
 
     int targetMask = 0;
-    for (int i = 0; i < k; i++) {
-        targetMask |= (1 << qubits[i]);
-    }
+    for (int i = 0; i < k; i++) { targetMask |= (1 << qubits[i]);}
 
     #pragma omp parallel for schedule(static)
-    for (int base = 0; base < totalStates; base++){
+    for (int i = 0; i < totalStates; i++){
 
-        if ((base & targetMask) != 0) { continue;}
+        if ((i & targetMask) != 0) { continue;}
 
-        // Fixed-size stack arrays (safe with libgomp on macOS)
-        int idx[16];
-        float complex amp[16];
+        /* Size determined by largest in use gate, 2^k -> 16 leaves room for up to 4 qubit gates */
+        int indicies[16];
+        float complex amplitudes[16];
 
-        for (int s = 0; s < subDim; s++) {
+        for (int j = 0; j < gateMatrix->w; j++) {
             int offset = 0;
-            for (int bitPos = 0; bitPos < k; bitPos++) {
-                if ((s >> (k - 1 - bitPos)) & 1) {
-                    offset |= (1 << qubits[bitPos]);
-                }
+            for (int bitPos = 0; bitPos < k; bitPos++){
+                if ((j >> (k - 1 - bitPos)) & 1){ offset |= (1 << qubits[bitPos]);}
             }
-            idx[s] = base | offset;
-            amp[s] = state->mat[idx[s]];
+            indicies[j] = i | offset;
+            amplitudes[j] = c->stateVector->mat[indicies[j]];
         }
 
-        for (int r = 0; r < subDim; r++) {
+        for (int j = 0; j < gateMatrix->w; j++){
             float complex sum = 0.0f + 0.0f * I;
-            for (int col = 0; col < subDim; col++) {
-                sum += U->mat[r * U->w + col] * amp[col];
-            }
-            state->mat[idx[r]] = sum;
+            for (int col = 0; col < gateMatrix->w; col++){ sum += gateMatrix->mat[j * gateMatrix->w + col] * amplitudes[col];}
+            c->stateVector->mat[indicies[j]] = sum;
         }
+
     }
+
 }
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 /* Qubit-wise multiplication version */
-void executeCircuit(circuit* c) {
+void executeCircuit(circuit* c){
 
     int totalStates = 1 << c->noq;
     c->stateVector = newMatrix(totalStates, 1);
@@ -221,23 +218,24 @@ void executeCircuit(circuit* c) {
 
         for (int q = c->noq - 1; q >= 0; q--){
 
-            gate g = c->gates[q * c->depth + d];
-            if (g.tag == I_GATE){continue;}
-            matrix* U = getGate(g.tag);
+            gate currGate = c->gates[q * c->depth + d];
+            if (currGate.tag == I_GATE || currGate.tag == -1){ continue;}
+            matrix* gateMatrix = getGate(currGate.tag);
 
-            if (U->w == 2) {
-                int target[1] = { q };
-                applyGate(c->stateVector, c->noq, 1, target, U);
-            } else if (U->w == 4) {
+            if (gateMatrix->w == 2){
+                int target[1] = {q};
+                applyGate(c, target, gateMatrix);
+            } else if (gateMatrix->w == 4){
                 int controlQubit = q;
-                int targetQubit  = g.q1 / c->depth; // Extract qubit row from flattened index
-
-                // In your 4x4 matrices, MSB = target, LSB = control
-                int targets[2] = { targetQubit, controlQubit };
-                applyGate(c->stateVector, c->noq, 2, targets, U);
+                int targetQubit  = currGate.q1 / c->depth;
+                int targets[2] = {targetQubit, controlQubit};
+                applyGate(c, targets, gateMatrix);
             }
+
         }
+
     }
+
 }
 
 /*--------------------------------------------------------------------------------------------------------------------*/
@@ -307,7 +305,7 @@ void printCircuit(circuit* c){
     for (int q = 0; q < c->noq; q++){
         printf("q%d: --", q);
         for (int d = 0; d < c->depth; d++){
-            printf("%s--", gateStrings[c->gates[q * c->depth + d].tag + 1]);
+            printf("%j--", gateStrings[c->gates[q * c->depth + d].tag + 1]);
         }
         printf("\n");
     }
