@@ -176,8 +176,6 @@ void executeCircuit(circuit* c){
     c->stateVector = basis;
     for (int q = 1; q < c->noq; q++){c->stateVector = tensorProduct(c->stateVector, basis);}
 
-    matrix* cr = NULL;
-
     for (int d = 0; d < c->depth; d++){
 
         matrix* layer = NULL;
@@ -189,22 +187,10 @@ void executeCircuit(circuit* c){
             }
         }
 
-        // if (d == c->depth - 1){ cr = layer;}
-        // else { cr = matrixMult(cr, layer);}
         c->stateVector = matrixMult(layer, c->stateVector);
 
-        /* Depth by depth matrix representation of circuit and state vector updates for debugging */
-        // printf("Cr\n");
-        // printMatrix(cr);
-        // printf("\n\n");
-        // printf("running\n");
-        // printMatrix(matrixMult(cr, c->stateVector));
-        // printf("\n\n");
 
     }
-
-    // c->stateVector = matrixMult(cr, c->stateVector);
-    // c->circuitMatrix = cr;
 
 }
 
